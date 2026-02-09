@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Weather App</title>
+<style>
+body{
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#0f172a,#020617);
+height:100vh;margin:0;color:#e5e7eb;
+display:flex;flex-direction:column
+}
+header,footer{
+text-align:center;padding:12px;
+color:#38bdf8;border:1px solid #1e293b
+}
+footer{font-size:14px;color:#94a3b8}
+.main{
+flex:1;display:flex;
+justify-content:center;align-items:center
+}
+.weather-card{
+background:#020617;padding:25px;
+width:300px;border-radius:12px;
+text-align:center;
+box-shadow:0 10px 30px rgba(0,0,0,.6);
+border:1px solid #1e293b
+}
+h2{margin-bottom:15px;color:#38bdf8}
+input{
+width:90%;padding:10px;
+border-radius:6px;border:none;
+margin-bottom:12px;
+background:#0f172a;color:#e5e7eb
+}
+input::placeholder{color:#94a3b8}
+button{
+padding:10px 18px;border:none;
+background:#38bdf8;color:#020617;
+border-radius:6px;cursor:pointer;
+font-weight:bold
+}
+button:hover{background:#0ea5e9}
+.result{margin-top:15px}
+.result p{margin:6px 0;font-size:16px}
+.error{color:#f87171;margin-top:10px}
+</style>
+</head>
+<body>
+<header>🌦️ Weather App</header>
+<div class="main">
+<div class="weather-card">
+<h2>Check Weather</h2>
+<input id="city" placeholder="Enter city name">
+<button onclick="getWeather()">Get Weather</button>
+<div id="result" class="result"></div>
+<div id="error" class="error"></div>
+</div>
+</div>
+<footer>© Arun Rodrigus|Weather App</footer>
+
+<script>
+const apiKey = "d4a445b55498405bb61e9e6d442a32b9";
+function getWeather() {
+  const cityInput = document.getElementById("city");
+  const result = document.getElementById("result");
+  const error = document.getElementById("error");
+  const city = cityInput.value.trim();
+  result.innerHTML = "";
+  error.innerHTML = "";
+
+  if (!city) {
+    error.innerHTML = "Please enter a city name";
+    return;
+  }
+  fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`)
+    .then(res => res.json())
+    .then(data => {
+
+      if (data.cod !== 200) {
+        error.innerHTML = data.message || "City not found";
+        return;
+      }
+      result.innerHTML = `
+        <p><b>City:</b> ${data.name}</p>
+        <p><b>Temperature:</b> ${data.main.temp} °C</p>
+        <p><b>Humidity:</b> ${data.main.humidity}%</p>
+        <p><b>Condition:</b> ${data.weather[0].main}</p>
+      `;
+    })
+    .catch(err => {
+      error.innerHTML = "Network error or API blocked";
+      console.error(err);
+    });
+}
+</script>
+</body>
+</html>
